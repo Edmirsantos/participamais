@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 98%;
+    --foreground: 213 45% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 213 45% 14%;
+    --primary: 214 88% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 198 78% 94%;
+    --secondary-foreground: 211 70% 25%;
+    --accent: 83 78% 43%;
+    --accent-foreground: 105 48% 10%;
+    --muted: 210 22% 94%;
+    --muted-foreground: 212 16% 42%;
+    --destructive: 2 74% 49%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 22% 87%;
+    --input: 210 22% 82%;
+    --ring: 203 88% 42%;
+    --radius: 0.5rem;
+    --font-inter: "Inter";
+    --font-poppins: "Poppins";
+  }
+
+  .dark {
+    --background: 215 34% 8%;
+    --foreground: 210 25% 95%;
+    --card: 214 30% 11%;
+    --card-foreground: 210 25% 95%;
+    --primary: 201 88% 58%;
+    --primary-foreground: 214 48% 10%;
+    --secondary: 211 30% 17%;
+    --secondary-foreground: 199 74% 84%;
+    --accent: 83 72% 54%;
+    --accent-foreground: 105 48% 9%;
+    --muted: 213 24% 16%;
+    --muted-foreground: 211 16% 68%;
+    --destructive: 2 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 212 22% 22%;
+    --input: 212 22% 28%;
+    --ring: 201 88% 58%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-background font-sans text-foreground antialiased;
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+  }
+}
+
+@layer components {
+  .content-grid {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .page-section {
+    @apply py-12 sm:py-16 lg:py-20;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold uppercase text-primary;
+    letter-spacing: 0.08em;
+  }
+
+  .surface-grid {
+    background-image:
+      linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .map-label {
+    @apply absolute rounded-sm border bg-card px-2 py-1 text-xs font-semibold shadow-soft;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+#mapa .leaflet-left {
+  left: auto;
+  right: 10px;
+}
+
+#mapa .leaflet-left .leaflet-control {
+  margin-left: 0;
+  margin-right: 0;
+}

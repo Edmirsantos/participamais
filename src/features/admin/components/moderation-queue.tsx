@@ -1,0 +1,16 @@
+"use client";
+
+import { Check, Eye, LoaderCircle, Trash2, X } from "lucide-react";
+import { useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import type { ModerationItem } from "@/features/admin/types";
+import { formatDateTime } from "@/utils/format";
+
+export function ModerationQueue({ initialItems }: { initialItems: ModerationItem[] }) {
+  const [items, setItems] = useState(initialItems); const [processing, setProcessing] = useState<string | null>(null); const [message, setMessage] = useState<string | null>(null);
+  async function decide(itemId: string, decision: "approve" | "hide" | "remove") { setProcessing(itemId); setMessage(null); try { const response = await fetch("/api/moderation", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ itemId, decision }) }); if (!response.ok) throw new Error(); setItems((current) => current.filter((item) => item.id !== itemId)); setMessage(decision === "approve" ? "Conteúdo aprovado." : decision === "hide" ? "Conteúdo ocultado." : "Conteúdo removido."); } catch { setMessage("Não foi possível concluir a decisão."); } finally { setProcessing(null); } }
+  return <><p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{message ?? `${items.length} itens aguardam análise`}</p>{items.length === 0 ? <Card className="p-10 text-center"><Check className="mx-auto size-8 text-emerald-600" /><h3 className="mt-4 font-semibold">Fila concluída</h3><p className="mt-2 text-sm text-muted-foreground">Não há conteúdo pendente neste momento.</p></Card> : <div className="space-y-4">{items.map((item) => <Card key={item.id} className="p-5 sm:p-6"><div className="flex flex-col gap-4 md:flex-row md:items-start"><div className="min-w-0 flex-1"><div className="flex flex-wrap gap-2"><Badge variant={item.priority === "high" ? "danger" : item.priority === "medium" ? "warning" : "neutral"}>{item.priority === "high" ? "Prioridade alta" : item.priority === "medium" ? "Prioridade média" : "Prioridade baixa"}</Badge><Badge variant="outline">{item.entityType === "problem" ? "Problema" : item.entityType === "comment" ? "Comentário" : item.entityType === "article" ? "Artigo" : "Organização"}</Badge></div><h3 className="mt-3 font-semibold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Motivo: {item.reason}</p><p className="mt-3 text-xs text-muted-foreground">Reportado {formatDateTime(item.reportedAt)}</p></div><div className="flex flex-wrap gap-2 md:justify-end"><Button size="sm" variant="outline"><Eye />Rever</Button><Button size="sm" variant="secondary" onClick={() => decide(item.id, "approve")} disabled={processing === item.id}>{processing === item.id ? <LoaderCircle className="animate-spin" /> : <Check />}Aprovar</Button><Button size="icon" variant="ghost" onClick={() => decide(item.id, "hide")} disabled={processing === item.id} aria-label="Ocultar"><X /></Button><Button size="icon" variant="ghost" className="text-destructive" onClick={() => decide(item.id, "remove")} disabled={processing === item.id} aria-label="Remover"><Trash2 /></Button></div></div></Card>)}</div>}</>;
+}

@@ -1,0 +1,22 @@
+"use client";
+
+import { CalendarPlus, CheckCircle2, LoaderCircle, Plus, X } from "lucide-react";
+import type { FormEvent } from "react";
+import { useState } from "react";
+
+import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import type { CivicEvent } from "@/types/domain";
+import { districts } from "@/types/domain";
+import { formatDateTime } from "@/utils/format";
+
+export function EventManager({ events }: { events: CivicEvent[] }) {
+  const [creating, setCreating] = useState(false); const [saving, setSaving] = useState(false); const [success, setSuccess] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setSaving(true); await new Promise((resolve) => setTimeout(resolve, 550)); setSaving(false); setCreating(false); setSuccess(true); }
+  return <>{success ? <div className="mb-5 flex items-center gap-3 rounded-md border border-emerald-600/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200" role="status"><CheckCircle2 className="size-5" />Evento guardado e enviado para publicação.<Button variant="ghost" size="sm" className="ml-auto" onClick={() => setSuccess(false)}>Fechar</Button></div> : null}{creating ? <Card className="mb-6 overflow-hidden"><div className="flex items-center justify-between border-b px-5 py-4 sm:px-6"><div><h3 className="font-semibold">Criar evento</h3><p className="mt-1 text-xs text-muted-foreground">Os campos podem ser editados até à publicação.</p></div><Button size="icon" variant="ghost" onClick={() => setCreating(false)} aria-label="Fechar formulário"><X /></Button></div><form onSubmit={save} className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6"><Field className="sm:col-span-2" label="Título" htmlFor="event-title" required><Input id="event-title" required minLength={8} /></Field><Field label="Data e hora de início" htmlFor="event-start" required><Input id="event-start" type="datetime-local" required /></Field><Field label="Data e hora de fim" htmlFor="event-end" required><Input id="event-end" type="datetime-local" required /></Field><Field label="Formato" htmlFor="event-type" required><Select id="event-type" required><option value="in_person">Presencial</option><option value="online">Online</option><option value="hybrid">Híbrido</option></Select></Field><Field label="Distrito" htmlFor="event-district" required><Select id="event-district" required>{districts.map((district) => <option key={district}>{district}</option>)}</Select></Field><Field label="Lotação" htmlFor="event-capacity" required><Input id="event-capacity" type="number" min={1} max={10000} defaultValue={80} required /></Field><Field label="Local ou ligação" htmlFor="event-location" required><Input id="event-location" required /></Field><Field className="sm:col-span-2" label="Descrição" htmlFor="event-description" required><Textarea id="event-description" minLength={40} required /></Field><div className="flex justify-end gap-3 border-t pt-5 sm:col-span-2"><Button type="button" variant="ghost" onClick={() => setCreating(false)}>Cancelar</Button><Button type="submit" disabled={saving}>{saving ? <LoaderCircle className="animate-spin" /> : <CalendarPlus />}{saving ? "A guardar..." : "Guardar evento"}</Button></div></form></Card> : <div className="mb-6 flex justify-end"><Button onClick={() => setCreating(true)}><Plus />Criar evento</Button></div>}<Card className="overflow-hidden"><div className="border-b px-5 py-4 sm:px-6"><h3 className="font-semibold">Eventos da organização</h3></div><div className="divide-y">{events.map((event) => <div key={event.id} className="grid gap-4 px-5 py-4 md:grid-cols-[1fr_auto_auto_auto] md:items-center sm:px-6"><div><p className="text-sm font-semibold">{event.title}</p><p className="mt-1 text-xs text-muted-foreground">{formatDateTime(event.startsAt)} · {event.type === "online" ? "Online" : event.district}</p></div><StatusBadge status={event.status} /><div className="text-xs"><p className="font-semibold">{event.registrationsCount}/{event.capacity}</p><p className="text-muted-foreground">inscrições</p></div><Button size="sm" variant="outline">Gerir</Button></div>)}</div></Card></>;
+}

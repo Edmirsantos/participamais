@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function validImageSize() {
+      return request.resource.size < 8 * 1024 * 1024;
+    }
+
+    match /problems/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if signedIn() && request.auth.uid == userId && isImage() && validImageSize();
+    }
+
+    match /organizations/{organizationId}/{fileName} {
+      allow read: if true;
+      allow write: if signedIn() && isImage() && validImageSize();
+    }
+
+    match /events/{eventId}/{fileName} {
+      allow read: if true;
+      allow write: if signedIn() && isImage() && validImageSize();
+    }
+
+    match /recordings/{streamId}/{fileName} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
